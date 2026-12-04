@@ -14,7 +14,7 @@ DeepSeek Flash, GLM 5.4, and SWE 2.1 Medium scored the first four tasks. DeepSee
 
 ## What $20 buys
 
-| Model | Five-hour quota used | Weekly quota used | Plan or charge | Time for four tasks |
+| Model | Five-hour quota used | Weekly quota used | Plan or charge | Elapsed time for four tasks |
 |---|---:|---:|---|---:|
 | Codex | 24% | 4% | $20/month | 28.2 min |
 | Gemini Neon | 19% | 5% | $20/month | 27.0 min |
@@ -36,7 +36,7 @@ The estimates use the first batch’s average cost or quota use per task. The mo
 
 In the second batch, three tasks used 9% of Claude’s five-hour window and 2% of its weekly quota. Codex used about 12% and 2%, and the Antigravity calibration put Neon at about 8.3% and 1.4%. DeepSeek spent $0.07 in the second batch and $0.23 across all seven tasks.
 
-Devin recorded 13.9 million prompt tokens on the last three tasks, including 13.4 million cached tokens. SWE took 65.3 minutes for those three tasks, compared with 15.2 for Codex, 18.9 for DeepSeek, 19.3 for Neon, and 30.3 for Opus.
+Devin recorded 13.9 million prompt tokens on the last three tasks, including 13.4 million cached tokens. SWE took 65.3 minutes for those three tasks, compared with 15.2 for Codex, 18.9 for DeepSeek, 19.3 for Neon, and 30.3 for Opus. The transcript split put Opus at 9.0 minutes outside tools on these three tasks, compared with 11.3 for Codex and 9.7 for DeepSeek.
 
 ## Code review, incident analysis, SpeechKit, and audio retry
 
@@ -60,6 +60,18 @@ GLM and Opus both identified the existing SpeechKit integration. Opus flagged th
 - **Kimi and GLM** failed both checks. The old file could restore `ready` within the same cycle, and the UI could keep polling after generation ended with a partial result. GLM also failed lint and type checking.
 - **DeepSeek** failed both checks. A retry launched directly in the engine never reached the status that the frontend polls.
 - **Opus in Claude Desktop** failed both checks. The old file could restore `ready` too early, and polling could continue after a partial result was final.
+
+### Audio retry timing
+
+| Model | Elapsed | Tools | Model and agent overhead |
+|---|---:|---:|---:|
+| DeepSeek | 8.9 min | 4.0 min | 4.9 min |
+| Codex | 19.3 min | 4.7 min | 14.7 min |
+| Kimi | 21.6 min | 2.3 min | 19.3 min |
+| GLM | 27.1 min | 4.5 min | 22.6 min |
+| Opus in Claude Code | 44.2 min | 35.2 min | 9.0 min |
+
+The audio retry accounts for 44.2 of Opus’s 55.8 minutes across the first four tasks. The 35.2 minutes of tool time include test runs. Opus ran on a different, slower machine. The transcript split counts overlapping tool calls once and puts API latency in the model and agent column.
 
 ## Photo rejection, empty chats, and HEIC
 
