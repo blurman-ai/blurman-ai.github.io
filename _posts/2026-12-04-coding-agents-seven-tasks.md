@@ -1,75 +1,109 @@
 ---
 layout: post
-title: "Семь моделей на семи задачах"
-lang: ru
+title: "What $20 Buys: Seven Coding Models on Real Tasks"
+lang: en
 date: 2026-12-04 00:00:00 +0300
 permalink: /coding-agents-seven-tasks/
-description: "Баллы судей, скрытые тесты и ошибки моделей на задачах рабочего проекта."
-excerpt: "Кто прошёл скрытые тесты, кто оставил баг и что нашли судьи."
+description: "Prices, five-hour and weekly quotas, judge scores, and the bugs seven coding models left on real tasks."
+excerpt: "Seven coding models, seven tasks, five-hour and weekly quotas, and the bugs that passed hidden tests."
 ---
 
-Через Pi я запускал Codex Sol 6.2, DeepSeek Flash, GLM 5.4 и Kimi 3.1. Gemini 4 Neon работал в Antigravity, SWE 2.1 Medium в Devin, Opus 5.5 в Claude Code. Для задачи с озвучкой был отдельный прогон Opus в Claude Desktop.
+I ran Codex Sol 6.2, DeepSeek Flash, GLM 5.4, and Kimi 3.1 through Pi. I used Antigravity for Gemini 4 Neon, Devin for SWE 2.1 Medium, and Claude Code for Opus 5.5. I also ran the audio task once with Opus in Claude Desktop.
 
-Судьи получали работы без подписей. Первые четыре задачи оценивали DeepSeek Flash, GLM 5.4 и SWE 2.1 Medium, последние три оценивали DeepSeek Flash и SWE 2.1 Medium. Код отдельно проходил скрытые тесты. [Оценки каждого судьи и результаты тестов в CSV]({{ '/assets/images/model-agent-benchmark/scores.csv' | relative_url }}).
+DeepSeek Flash, GLM 5.4, and SWE 2.1 Medium scored the first four tasks. DeepSeek Flash and SWE 2.1 Medium scored the last three. The judges received anonymized submissions. I ran separate hidden tests on the code. [Scores by judge and hidden test results (CSV)]({{ '/assets/images/model-agent-benchmark/scores.csv' | relative_url }}).
 
-## Ревью, инцидент, SpeechKit и озвучка
+## What $20 buys
 
-1. Сделать ревью изменений во фронтенде.
-2. Разобрать сбой бэкенда по логам и коду.
-3. Составить план интеграции Yandex SpeechKit.
-4. Исправить статус озвучки при повторной генерации. Старый аудиофайл ещё доступен, пока новый генерируется. Интерфейс должен показывать, что генерация идёт, и прекращать опрос сервера, когда активных операций больше нет.
+| Model | Five-hour quota used | Weekly quota used | Plan or charge | Time for four tasks |
+|---|---:|---:|---|---:|
+| Codex | 24% | 4% | $20/month | 28.2 min |
+| Gemini Neon | 19% | 5% | $20/month | 27.0 min |
+| GLM | Ran out during task 4 | 20% | $20/month | 49.4 min |
+| Kimi | – | – | ~2.7% of the monthly quota on a ~$40 plan | 47.8 min |
+| DeepSeek API | – | – | $0.16 from prepaid balance | 22.8 min |
+| SWE | – | – | $0 during the promotion | 70.5 min |
+| Opus | Incomplete record | Incomplete record | $20/month | 55.8 min |
 
-![Средние баллы за первые четыре задачи и результаты двух скрытых проверок озвучки]({{ '/assets/images/model-agent-benchmark/series-1.png' | relative_url }})
+| Model | Estimated task runs in one five-hour window | Estimated task runs per $20 |
+|---|---:|---:|
+| DeepSeek API | – | 500 |
+| Codex | 17 | 433 |
+| Gemini Neon | 21 | 347 |
+| GLM | Fewer than 4 in the test | 87 |
+| Kimi | – | 74 |
 
-В ревью GLM получил 90 баллов. Opus пропустил часть ошибок обработки принятия и отклонения, его средняя оценка составила 77. В разборе инцидента SWE получил 97 баллов. Opus указал правильную первопричину и последующие сбои, но судьи ниже оценили обоснование.
+The estimates use the first batch’s average cost or quota use per task. The monthly figures use 52 weekly resets per year for weekly quotas and half of Kimi’s monthly allocation at its ~$40 price.
 
-В задаче со SpeechKit GLM и Opus учли, что интеграция уже есть. Opus отдельно указал на риск смешивания ключей кэша и на учёт провайдера при записи расходов. В плане DeepSeek судьям не хватило точности в описании уже работающего кода и того, что в нём нужно доделать.
+In the second batch, three tasks used 9% of Claude’s five-hour window and 2% of its weekly quota. Codex used about 12% and 2%, and the Antigravity calibration put Neon at about 8.3% and 1.4%. DeepSeek spent $0.07 in the second batch and $0.23 across all seven tasks.
 
-### Кто что сделал в задаче с озвучкой
+Devin recorded 13.9 million prompt tokens on the last three tasks, including 13.4 million cached tokens. SWE took 65.3 minutes for those three tasks, compared with 15.2 for Codex, 18.9 for DeepSeek, 19.3 for Neon, and 30.3 for Opus.
 
-- **Codex** исправил классификатор состояния. Старый аудиофайл больше не переводил секцию в `ready`, пока шла генерация. Прошёл обе проверки.
-- **SWE** определял активную генерацию по очереди движка и прошёл обе проверки. Судья DeepSeek указал на риск, что на следующем цикле обработки старый файл снова вернёт статус `ready`.
-- **Neon** прошёл проверку фронтенда. Его тест бэкенда запускал повторную генерацию без старого аудиофайла. Со старым файлом код мог преждевременно выставить `ready`.
-- **Opus в Claude Code** прошёл проверку фронтенда. Он обновлял статус только у секций со сбоем. При повторной генерации уже готовой секции интерфейс не показывал, что она снова генерируется.
-- **Kimi и GLM** провалили обе проверки. На бэкенде старый файл мог вернуть статус `ready` в той же итерации. На фронтенде опрос продолжался после завершения генерации с частичным результатом. У GLM упали также линтер и проверка типов.
-- **DeepSeek** провалил обе проверки. Повторный запуск из движка не отражался в статусе, который опрашивает фронтенд.
-- **Opus в Claude Desktop** провалил обе проверки. Старый файл мог преждевременно вернуть `ready`, а опрос продолжался после завершения генерации с частичным результатом.
+## Code review, incident analysis, SpeechKit, and audio retry
 
-## Фото, пустые диалоги и HEIC
+1. Review a frontend diff.
+2. Trace a backend incident from logs and code.
+3. Plan a Yandex SpeechKit integration.
+4. Fix the audio status during a retry. The previous audio file remains available while the new one is generating. The UI should show that generation is in progress and stop polling once no jobs are active.
 
-![Средние баллы за фото, диалоги и HEIC и число пройденных скрытых тестов с первой попытки]({{ '/assets/images/model-agent-benchmark/series-2.png' | relative_url }})
+![Mean scores for the first four tasks and the two hidden audio checks]({{ '/assets/images/model-agent-benchmark/series-1.png' | relative_url }})
 
-### Обработать отказ модели принять фотографию
+GLM scored 90 in code review. Opus scored 77 and missed some errors in the accept and reject flows. SWE scored 97 on the incident. Opus found the root cause and the chain of failures, but the judges gave its supporting evidence lower marks.
 
-Все пять решений прошли оба скрытых теста. Оба судьи нашли общую ошибку: система учитывала использование изображения и при отказе модели принять его.
+GLM and Opus both identified the existing SpeechKit integration. Opus flagged the risk of mixing cache keys and specified where to record the provider for cost tracking. The judges found DeepSeek’s plan less precise about what already worked and what still needed to change.
 
-- **Neon** оставил в OpenAPI старый набор исходов. Второе поле ответа по-прежнему сообщало об ошибке модели при отдельном исходе для неподдерживаемого фото.
-- **Codex** обновил список исходов в OpenAPI вручную. Схема по-прежнему требовала непустой `result`, хотя для нового исхода код возвращал `null`.
-- **DeepSeek** перегенерировал OpenAPI вместе с изменениями схемы, которые к задаче не относились.
-- **Opus** подставил новый код ошибки вместо исходной причины отказа.
-- **SWE** получил штраф за отсутствие финального отчёта. Среда запуска не извлекла его из сессии. Это также повлияло на баллы SWE за диалоги и HEIC.
+### Audio retry
 
-### Убрать пустой диалог после сбоя отправки первого сообщения
+- **Codex** fixed the state classifier. An old file could no longer mark a section `ready` while a retry was active. Both checks passed.
+- **SWE** read active jobs from the engine queue and passed both checks. The DeepSeek judge flagged that the old file could still set the section back to `ready` on the next processing cycle.
+- **Neon** passed the frontend check. Its own backend test ran the retry without an old audio file. With the old file present, the code could set `ready` too early.
+- **Opus in Claude Code** passed the frontend check. It updated only failed sections, so retrying a finished section could leave it marked `ready`.
+- **Kimi and GLM** failed both checks. The old file could restore `ready` within the same cycle, and the UI could keep polling after generation ended with a partial result. GLM also failed lint and type checking.
+- **DeepSeek** failed both checks. A retry launched directly in the engine never reached the status that the frontend polls.
+- **Opus in Claude Desktop** failed both checks. The old file could restore `ready` too early, and polling could continue after a partial result was final.
 
-- **Neon** удалял диалог без проверки, сохранилось ли сообщение. Если сервер сохранил его, а клиент потерял ответ, диалог мог быть удалён вместе с вопросом пользователя. Тесты: 34/34.
-- **DeepSeek** проверял пустоту по кэшу. При пустом кэше диалог с сохранённым сообщением мог быть удалён. Если сервер отказывал в удалении, код всё равно забывал идентификатор и при следующей попытке создавал ещё один диалог. Тесты: 34/34.
-- **SWE** пытался перечитать диалог перед удалением. При сетевом сбое перечитать его тоже могло не получиться. Тесты: 33/34, после повторной попытки с логом падения 34/34.
-- **Codex** оставлял диалог при таймауте и менял `dialogId` на nullable без проверки поддержки сервером. Тесты: 33/34. Получив лог, Codex отказался добавлять удаление при таймауте и предложил проводить создание диалога и запись сообщения одной операцией на сервере.
-- **Opus** скрывал пустую строку в интерфейсе, но она оставалась в базе, если пользователь не мог её удалить. Тесты: 33/34.
+## Photo rejection, empty chats, and HEIC
 
-### Добавить конвертацию HEIC в JPEG
+![Mean scores and first-attempt hidden test results for photo rejection, empty chats, and HEIC]({{ '/assets/images/model-agent-benchmark/series-2.png' | relative_url }})
 
-Все пять решений прошли три скрытых теста.
+### Handle a model refusing a photo
 
-- **Neon, DeepSeek и Opus** могли не повернуть снимок, если ориентация была записана только в EXIF. Дефект отметил судья SWE.
-- **DeepSeek** запускал конвертацию прямо в асинхронном обработчике. В метаданных тип файла менялся на JPEG, а размер оставался от исходного HEIC.
-- **Codex и Neon** выдавали ошибку неподдерживаемого формата и при сбое декодирования HEIC.
-- **SWE** сообщал о битом файле при любом исключении конвертера, включая внутренний сбой.
+All five submissions passed both hidden tests. Both judges found that all five still recorded image usage when the model refused the photo.
 
-## Отдельная проверка на инженерном тренажёре
+- **Neon** left the old outcome list in OpenAPI. One response field still reported a model failure even when another field indicated that the model did not support the photo.
+- **Codex** updated the outcome list in OpenAPI by hand. The schema still required a non-null `result`, but the code returned `null` for the new outcome.
+- **DeepSeek** regenerated OpenAPI and pulled in unrelated schema changes.
+- **Opus** replaced the original failure reason with a new error code.
+- **SWE** lost reporting points because the runner did not extract Devin’s final report. The same issue affected its scores on the chat and HEIC tasks.
 
-Gemini 4 Carbon выдал 12 замечаний по коду. Devin с SWE 2.1 Max внёс исправления, добавил четыре автоматические проверки и отчитался о 38 пройденных тестах.
+### Remove an empty chat when the first message fails to send
 
-Opus 5.5 убрал проверку таблицы переходов, записал состояние насоса напрямую и добавил лишний статус в сетевой контракт. Проверка типов и все 38 тестов по-прежнему проходили. Тест на совпадение статусов импортировал сетевой контракт, но сравнивал значения из ядра с массивом, записанным в самом тесте. Три из четырёх контрольных тестов обходили код проверок, которые должны были запускать.
+- **Neon** deleted the chat without checking whether the message had reached the server. If the server saved it and the client lost the response, the user’s message could be deleted. **34/34 tests.**
+- **DeepSeek** checked a client cache for messages. An empty cache could lead it to delete a chat containing a saved message. If the server refused deletion, the client still forgot the chat ID and opened a new chat on the next attempt. **34/34.**
+- **SWE** tried to fetch the chat before deleting it. During a network failure that fetch could also fail, leaving the empty chat. **33/34 initially, 34/34 after receiving the failure log.**
+- **Codex** kept the chat on a timeout and made `dialogId` nullable without checking server support. After receiving the failure log, it declined to delete on timeout and proposed creating the chat and saving the message in one server operation. **33/34.**
+- **Opus** hid the empty row in the UI when the user lacked permission to delete it. The row stayed in the database. **33/34.**
 
-Opus описал 23 дефекта и задал семь изменений кода, на которых проверки должны падать. DeepSeek Flash внёс исправления и добавил прогон с этими изменениями за 43 минуты 42 секунды. При сборке из чистого дерева обнаружилось, что он не добавил алиас пакета в два файла `tsconfig`. Это поправили отдельным коммитом.
+### Convert HEIC to JPEG
+
+All five submissions passed all three hidden tests.
+
+- **Neon, DeepSeek, and Opus** could leave a photo unrotated when its orientation appeared only in EXIF. The SWE judge flagged this.
+- **DeepSeek** converted the image synchronously inside an async handler. The resulting metadata reported a JPEG with the original HEIC file size.
+- **Codex and Neon** reported an unsupported format when HEIC decoding failed.
+- **SWE** reported a corrupt file for every converter exception, including internal errors.
+
+## A separate test on an engineering simulator
+
+Gemini 4 Carbon reported 12 findings. Devin with SWE 2.1 Max made changes, added four automated checks, and reported 38 passing tests.
+
+Opus 5.5 removed transition validation, wrote the pump state directly, and added an invalid status to the network contract. The type checker and all 38 tests still passed. The test for matching status values imported the network contract and discarded it with `void contract;`. It compared the domain values with a list written inside the test. Three of the four tests intended to exercise the new checks bypassed the code they were meant to test.
+
+Opus documented 23 defects and specified seven code changes that should make the checks fail. DeepSeek Flash implemented the changes and added a test run for those seven mutations in 43 minutes and 42 seconds. A clean build exposed missing package aliases in two `tsconfig` files. A separate commit added them.
+
+## Free NVIDIA runs
+
+Seven models on NVIDIA’s free endpoint ran the first batch. On audio retry, they passed **0 of 14 hidden checks**.
+
+- **Step 5 Preview** scored 84.3 on review and 94.7 on the incident. It left the frontend unchanged and missed retries started directly in the engine.
+- **Nemotron 3 Ultra** scored 87.7 on the SpeechKit plan. On audio retry it added tests and left production code unchanged.
+- **MiniMax M3.1 Flash** made 50 tool calls and returned an empty final response.
