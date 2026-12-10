@@ -119,3 +119,11 @@ Seven models on NVIDIA’s free endpoint ran the first batch. On audio retry, th
 - **Step 5 Preview** scored 84.3 on review and 94.7 on the incident. It left the frontend unchanged and missed retries started directly in the engine.
 - **Nemotron 3 Ultra** scored 87.7 on the SpeechKit plan. On audio retry it added tests and left production code unchanged.
 - **MiniMax M3.1 Flash** made 50 tool calls and returned an empty final response.
+## Grok 4.6 and 4.7
+
+Grok 4.6 and Grok 4.7 ran in the native Grok CLI at medium reasoning effort. The automated seven-task series produced no valid runs. Under the CLI’s Linux sandbox, even a trivial shell command never reported completion: `echo` and `printf` hung until killed, with the default sandbox profile and with a custom one. The same command outside the agent finished instantly, and with the sandbox switched off a full session ended in 19 seconds. Grok CLI 2.0.15 is the latest published version. Those timeouts measured the sandbox, so they do not enter the tables. A control case now gates the harness: a trivial shell command that must finish in seconds before any series starts.
+
+The audio retry task then ran by hand in two clean copies of the fixture, at 2% of the weekly quota per model. Grok 4.7 took 24 minutes, Grok 4.6 about 14. Standard checks are green for both: 309 backend tests, linters, and type checking.
+
+- **Grok 4.7** passed the frontend check. The banner reads how many sections are still generating, and a terminal partial result stops polling. It failed the backend check the way most of the field did. The engine reports `generating` while the payload still carries the old audio address, the classifier reads any payload with an audio address as `ready`, and the new retry-tracking code sits behind that classifier. Its own retry tests never ran with the old file present.
+- **Grok 4.6** added an explicit engine query listing in-flight retries, then classified the payload first and never reached its own machinery. On the frontend it changed the user-facing strings and added tests checking them. The logic stayed unchanged, and a terminal partial result keeps the UI polling.
