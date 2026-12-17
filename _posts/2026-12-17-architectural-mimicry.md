@@ -2,7 +2,7 @@
 layout: post
 title: "Architectural Mimicry: AI Agents Reproduce the Debt They Find"
 lang: en
-date: 2026-12-17 00:00:00 +0300
+date: 2026-12-17 12:00:00 +0300
 permalink: /architectural-mimicry/
 description: "An analysis of 408 agent commits in C/C++ projects: existing technical debt predicts new debt of the same kind."
 excerpt: "Agents add 2.6 times as much error-handling debt when the code already ignores errors, and 2.5 times as much boundary debt when architectural boundaries are already broken."
