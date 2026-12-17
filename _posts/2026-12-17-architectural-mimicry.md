@@ -5,7 +5,7 @@ lang: en
 date: 2026-12-17 12:00:00 +0300
 permalink: /architectural-mimicry/
 description: "An analysis of 408 agent commits in C/C++ projects: existing technical debt predicts new debt of the same kind."
-excerpt: "Agents add 2.6 times as much error-handling debt when the code already ignores errors, and 2.5 times as much boundary debt when architectural boundaries are already broken."
+excerpt: "The fitted model predicts nearly four times as much inherited debt when an existing-debt score rises from 3 to 7, and 57% more new debt overall, excluding duplication."
 ---
 
 In my earlier research with [archcheck](https://github.com/blurman-ai/archcheck), I looked at 484,500 commits across 1,188 open-source C++ repositories. For changes of comparable size, agent commits did not generally introduce more architectural drift than human commits.
@@ -13,6 +13,8 @@ In my earlier research with [archcheck](https://github.com/blurman-ai/archcheck)
 That led to another question: **does the quality of the code an agent writes depend on the quality of the code it is working in?**
 
 My hypothesis is simple: the dirtier the existing code, the dirtier the new code an agent produces. I call this **architectural mimicry**.
+
+**The fitted model estimates that moving from an existing-debt score of 3 to 7 is associated with nearly four times as much new debt that reproduces existing bad patterns, and 57% more new debt overall.** Both estimates exclude code duplication.
 
 We tested it on 408 agent-attributed commits from 332 open-source C/C++ repositories. We assessed the code before each change separately from the change itself, identified instances of technical debt, scored their severity from one to three, and normalized the new debt by the number of added lines. Third-party, imported, and generated code were excluded.
 
@@ -32,13 +34,15 @@ This is not simply a comparison of clean projects with dirty ones. For example, 
 
 Across the categories, doubling one plus the existing severity density of a particular kind of debt was associated with up to **31% more new debt of that same kind**, even when comparing debt categories within the same commit.
 
-## A dirtier codebase means more inherited debt
+## From debt score 3 to 7: nearly four times as much inherited debt
 
 We also separated newly introduced debt that repeated an existing pattern from debt for which we found no existing precedent.
 
 With duplication excluded, the estimated density of new debt with an existing precedent increased by up to **40% per additional point** of existing debt on our ten-point scale. The corresponding increase for all newly introduced non-duplication debt was up to **12%**. Debt without an identified precedent was approximately flat.
 
-![Estimated multiplier of new technical debt per additional point of existing debt, excluding duplication]({{ '/assets/images/architectural-mimicry/baseline-debt-multiplier.svg' | relative_url }})
+![Model-estimated rates of inherited and all new debt from baseline score 3 to 7: 3.84 and 1.57 times the rates at score 3]({{ '/assets/images/architectural-mimicry/baseline-debt-multiplier.svg' | relative_url }})
+
+A four-point difference in baseline debt compounds the per-point multipliers. Using a baseline score of 3 as the reference, the fitted model estimates that the rate of inherited debt at score 7 is **3.84×** as high (1.40 to the fourth power), while the rate of all new debt is **1.57×** as high (1.12 to the fourth power). These are model-estimated contrasts at the same added code volume.
 
 The same pattern appears even in new code for which the review found no direct precedent. Newly introduced error-handling debt in those cases rose from 1.06 to 2.65 severity points per 1,000 added lines when that kind of debt was already present in the base. New boundary debt rose from 0.88 to 2.44.
 
